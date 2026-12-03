@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网络图汇总（2024–2026）· 结构图检索器</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-alt: #fafafa;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --text: #111827;
+    --text-body: #374151;
+    --text-muted: #6b7280;
+    --primary: #1f2937;
+    --link: #1d4ed8;
+    --venue-bg: #eff6ff;
+    --venue-fg: #1e40af;
+    --venue-bd: #dbeafe;
+    --hl: #fef08a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.55;
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Header */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px 14px;
+  }
+  .container {
+    max-width: 1360px;
+    margin: 0 auto;
+  }
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+  }
+  .title-row h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* Search & Filter Panel */
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+  .search-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .search-box {
+    position: relative;
+    flex: 1 1 320px;
+    min-width: 220px;
+  }
+  .search-box input {
+    width: 100%;
+    height: 36px;
+    padding: 0 34px 0 34px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    font-size: 13.5px;
+    color: var(--text);
+    background: #ffffff;
+    outline: none;
+  }
+  .search-box input:focus {
+    border-color: var(--primary);
+  }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .clear-q {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 15px;
+    cursor: pointer;
+    display: none;
+    padding: 2px 5px;
+  }
+  .clear-q.show { display: block; }
+
+  .action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .btn, select.sel {
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: #ffffff;
+    color: var(--text-body);
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover, select.sel:hover {
+    border-color: #6b7280;
+    color: var(--text);
+  }
+  .btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+  .btn-sm {
+    height: 27px;
+    padding: 0 9px;
+    font-size: 12px;
+    border-radius: 4px;
+  }
+
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .row-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-body);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .chip:hover {
+    border-color: var(--border-strong);
+    background: #f3f4f6;
+  }
+
+  .facets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--border);
+  }
+  .facet-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .check-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--text-body);
+    cursor: pointer;
+    user-select: none;
+  }
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .status-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Main Results */
+  main {
+    max-width: 1360px;
+    margin: 18px auto 64px;
+    padding: 0 24px;
+  }
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  @media (max-width: 960px) {
+    .results-grid { grid-template-columns: 1fr; }
+    .topbar, .controls { padding-left: 14px; padding-right: 14px; }
+    main { padding: 0 14px; }
+  }
+  @media (max-height: 820px), (max-width: 960px) {
+    .controls { position: static; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card.saved {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.15);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .tag-venue {
+    background: var(--venue-bg);
+    color: var(--venue-fg);
+    border-color: var(--venue-bd);
+    font-weight: 600;
+  }
+  .tag-cat {
+    background: #f3f4f6;
+    color: var(--text-body);
+    border-color: var(--border);
+  }
+  .tag-code {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #dcfce7;
+  }
+  .save-btn {
+    flex: 0 0 auto;
+    height: 26px;
+    padding: 0 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: #ffffff;
+    color: var(--text-body);
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .save-btn:hover {
+    border-color: #6b7280;
+    color: var(--text);
+  }
+  .save-btn.active {
+    background: #eff6ff;
+    border-color: #60a5fa;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+
+  .card h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .citation {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .fig-area {
+    background: var(--surface-alt);
+    border: 1px solid #eeeeee;
+    border-radius: 4px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  .fig-item {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .fig-item img {
+    max-width: 100%;
+    object-fit: contain;
+    background: #ffffff;
+    cursor: zoom-in;
+    border-radius: 2px;
+  }
+  .results-grid .fig-item img { max-height: 320px; }
+  .results-list .fig-item img { max-height: 640px; }
+  .fig-cap {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .summary {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-body);
+  }
+  mark {
+    background: var(--hl);
+    color: inherit;
+    padding: 0 1px;
+    border-radius: 2px;
+  }
+  .empty {
+    text-align: center;
+    padding: 56px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* Lightbox */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(17, 24, 39, 0.92);
+    flex-direction: column;
+    padding: 16px 20px;
+  }
+  .modal.open { display: flex; }
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: #f9fafb;
+    font-size: 13px;
+    padding-bottom: 10px;
+  }
+  .modal-top a { color: #93c5fd; }
+  .modal-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    position: relative;
+  }
+  .modal-stage img {
+    max-width: 94vw;
+    max-height: 80vh;
+    background: #ffffff;
+    padding: 6px;
+    border-radius: 4px;
+    cursor: zoom-in;
+    transition: transform 0.15s ease;
+  }
+  .modal-stage img.zoomed {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+  }
+  .modal-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding-top: 10px;
+    color: #d1d5db;
+    font-size: 12.5px;
+  }
+  .nav-btn {
+    border: 1px solid #4b5563;
+    background: #1f2937;
+    color: #f9fafb;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .nav-btn:hover { background: #374151; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 200;
+    background: #111827;
+    color: #ffffff;
+    padding: 9px 14px;
+    border-radius: 5px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container">
+    <div class="title-row">
+      <h1>网络图汇总（2024–2026）</h1>
+      <div class="subtitle">CVPR · ICCV · ECCV · TPAMI · TIP · TCSVT 多模态融合结构图检索（24 篇 / 30 图）</div>
+    </div>
+  </div>
+</header>
+
+<section class="controls">
+  <div class="container">
+    <div class="search-line">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input id="searchInput" type="text" placeholder="检索简称、论文标题、模块名或关键词（支持空格组合，如：门控 残差、MoE 2025、CLIP）">
+        <button id="clearQ" class="clear-q" title="清空检索">&times;</button>
+      </div>
+      <div class="action-group">
+        <select id="sortSelect" class="sel" title="排序方式">
+          <option value="default">排序：默认顺序</option>
+          <option value="year_desc">排序：年份从新到旧</option>
+          <option value="year_asc">排序：年份从旧到新</option>
+          <option value="venue">排序：按刊物分组</option>
+        </select>
+        <button id="viewGrid" class="btn active" title="双列画廊">画廊视图</button>
+        <button id="viewList" class="btn" title="单列大图">大图视图</button>
+        <button id="onlySavedBtn" class="btn">已收藏 (<span id="savedCount">0</span>)</button>
+        <button id="exportSavedBtn" class="btn" title="复制已收藏文献列表">复制收藏清单</button>
+        <button id="shareUrlBtn" class="btn" title="复制带当前筛选或收藏状态的链接">复制分享链接</button>
+      </div>
+    </div>
+
+    <div class="quick-tags">
+      <span class="row-label">快捷关键词：</span>
+      <button class="chip" data-kw="门控">门控</button>
+      <button class="chip" data-kw="交叉注意力">交叉注意力</button>
+      <button class="chip" data-kw="专家">专家 / MoE</button>
+      <button class="chip" data-kw="路由">路由</button>
+      <button class="chip" data-kw="残差">残差</button>
+      <button class="chip" data-kw="低秩">低秩</button>
+      <button class="chip" data-kw="置信度">置信度</button>
+      <button class="chip" data-kw="不确定性">不确定性</button>
+      <button class="chip" data-kw="循环">循环单元</button>
+      <button class="chip" data-kw="原型">原型</button>
+      <button class="chip" data-kw="瓶颈">瓶颈</button>
+    </div>
+
+    <div class="facets">
+      <div class="facet-group" id="catFilters">
+        <span class="row-label">结构类别：</span>
+      </div>
+      <div class="facet-group" id="venueFilters">
+        <span class="row-label">刊物：</span>
+      </div>
+      <div class="facet-group" id="yearFilters">
+        <span class="row-label">年份：</span>
+      </div>
+      <label class="check-wrap">
+        <input type="checkbox" id="codeOnly"> 仅看含开源代码
+      </label>
+      <button id="resetBtn" class="btn btn-sm">重置筛选</button>
+    </div>
+
+    <div class="status-bar">
+      <div id="resultInfo">共显示 24 / 24 篇（30 张结构图）</div>
+      <div class="status-right">点击任意网络图可全屏查看，支持键盘左右方向键切图</div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div id="results" class="results-grid"></div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-top">
+    <div id="modalTitle"></div>
+    <button class="nav-btn" id="closeModalBtn">关闭 (Esc)</button>
+  </div>
+  <div class="modal-stage" id="modalStage">
+    <img id="modalImg" src="" alt="">
+  </div>
+  <div class="modal-nav">
+    <button class="nav-btn" id="prevImgBtn">&larr; 上一张</button>
+    <span id="modalIdx"></span>
+    <button class="nav-btn" id="zoomBtn">切换原图大小</button>
+    <button class="nav-btn" id="nextImgBtn">下一张 &rarr;</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="papers-data" type="application/json">[{"id": "01", "short_name": "ReT-2", "title": "Recurrence Meets Transformers for Universal Multimodal Retrieval", "venue": "TPAMI", "year": 2026, "category_key": "A_gated_attention", "category": "门控跨模态注意力", "module_name": "Recurrent Gated Multimodal Cell (ReT-2 Cell)", "figure_label": "Fig. 2, Fig. 3", "images": [{"src": "figures/01_TPAMI2026_ReT2_Fig2.png", "label": "Fig. 2"}, {"src": "figures/01_TPAMI2026_ReT2_Fig3.png", "label": "Fig. 3"}], "paper_url": "https://doi.org/10.1109/tpami.2026.3729293", "pdf_url": "https://arxiv.org/pdf/2509.08897.pdf", "code_url": "https://github.com/aimagelab/ReT-2", "summary": "将双路跨模态交叉注意力（图文各一）直接封装进类 LSTM 遗忘门 f_l 与模态输入门 i_l^V/i_l^T 的权重共享循环单元内，配合全局单模态残差注入迭代提炼单个隐状态向量。"}, {"id": "02", "short_name": "CoRiM", "title": "CoRiM: Conflict-driven Risk Minimization for Dynamic Multimodal Fusion", "venue": "CVPR", "year": 2026, "category_key": "A_gated_attention", "category": "门控跨模态注意力", "module_name": "Modality Conflict Risk (MCR) & Frank-Wolfe Simplex Weighting Module", "figure_label": "Fig. 2", "images": [{"src": "figures/02_CVPR2026_CoRiM_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://openaccess.thecvf.com/content/CVPR2026/html/Zou_CoRiM_Conflict-driven_Risk_Minimization_for_Dynamic_Multimodal_Fusion_CVPR_2026_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Zou_CoRiM_Conflict-driven_Risk_Minimization_for_Dynamic_Multimodal_Fusion_CVPR_2026_paper.pdf", "code_url": null, "summary": "用融合熵、单模态置信度与跨模态 JS 散度一致性定义可微模态冲突风险 R(w)，以无额外参数的 Frank-Wolfe 迭代在概率单纯形上求样本级最优权重 w*，阻断内层梯度避免门控过拟合。"}, {"id": "03", "short_name": "CICA", "title": "CICA: Coupling Confidence-Aware Pretraining with Confidence-Informed Attention for Robust Multimodal Sentiment Analysis", "venue": "CVPR", "year": 2026, "category_key": "A_gated_attention", "category": "门控跨模态注意力", "module_name": "Confidence-Informed Fusion (CIF) Block Stack", "figure_label": "Fig. 2", "images": [{"src": "figures/03_CVPR2026_CICA_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://openaccess.thecvf.com/content/CVPR2026/html/Jiang_CICA_Coupling_Confidence-Aware_Pretraining_with_Confidence-Informed_Attention_for_Robust_Multimodal_CVPR_2026_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Jiang_CICA_Coupling_Confidence-Aware_Pretraining_with_Confidence-Informed_Attention_for_Robust_Multimodal_CVPR_2026_paper.pdf", "code_url": null, "summary": "将各模态置信度 s_m 与预测不确定性 u_m 合成连续可靠性门控 r_m=ReLU(1+s_m-u_m)，直接作为控制信号流调制带可学习聚合 token 的跨模态注意力，并辅以 MCP 对比正则抑制模态坍塌。"}, {"id": "04", "short_name": "AMiF", "title": "Alignment, Mining and Fusion: Representation Alignment with Hard Negative Mining and Selective Knowledge Fusion for Medical Visual Question Answering", "venue": "CVPR", "year": 2025, "category_key": "A_gated_attention", "category": "门控跨模态注意力", "module_name": "Gated Cross-Attention Module", "figure_label": "Fig. 3", "images": [{"src": "figures/04_CVPR2025_AMiF_Fig3.png", "label": "Fig. 3"}], "paper_url": "https://openaccess.thecvf.com/content/CVPR2025/html/Zou_Alignment_Mining_and_Fusion_Representation_Alignment_with_Hard_Negative_Mining_CVPR_2025_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Zou_Alignment_Mining_and_Fusion_Representation_Alignment_with_Hard_Negative_Mining_CVPR_2025_paper.pdf", "code_url": "https://github.com/AlexCo1d/AMiF", "summary": "图文联合表示通过交叉注意力读取答案词表先验，再用逐元素 Sigmoid 门在原表示与更新后的表示之间插值。"}, {"id": "05", "short_name": "VinTAGe", "title": "VinTAGe: Joint Video and Text Conditioning for Holistic Audio Generation", "venue": "CVPR", "year": 2025, "category_key": "A_gated_attention", "category": "门控跨模态注意力", "module_name": "VT-Encoder · Gated Visual–Text Cross-Attention", "figure_label": "Fig. 2", "images": [{"src": "figures/05_CVPR2025_VinTAGe_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://openaccess.thecvf.com/content/CVPR2025/html/Kushwaha_VinTAGe_Joint_Video_and_Text_Conditioning_for_Holistic_Audio_Generation_CVPR_2025_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Kushwaha_VinTAGe_Joint_Video_and_Text_Conditioning_for_Holistic_Audio_Generation_CVPR_2025_paper.pdf", "code_url": "https://github.com/sakshamsingh1/vintage_aud_gen", "summary": "图 2A 在两个方向的交叉注意力残差上各放一个零初始化的 tanh 门，使两路从保留原表示开始学习交互。"}, {"id": "06", "short_name": "MCGC", "title": "Urban Boundaries, Social Barriers: A Benchmark and Vision-Centric Framework for Mapping Gated Communities and Equity Implications", "venue": "ECCV", "year": 2026, "category_key": "A_gated_attention", "category": "门控跨模态注意力", "module_name": "Cross-modal Community-aware Fusion (CCF) Block", "figure_label": "Fig. 3", "images": [{"src": "figures/06_ECCV2026_MCGC_Fig3.png", "label": "Fig. 3"}], "paper_url": "https://arxiv.org/abs/2609.03804", "pdf_url": "https://arxiv.org/pdf/2609.03804.pdf", "code_url": "https://github.com/MinweiZhao/GBA-GCs", "summary": "在单个 CCF 块内把双向互查交叉注意力（BCA）、双向亲和软对齐与各支路独立 Confidence Head 置信度门控融为一体，按可靠性加权融合图像、文本与数值特征以缓解模态失衡。"}, {"id": "07", "short_name": "TMSON", "title": "Trustworthy Multimodal Fusion for Sentiment Analysis in Ordinal Sentiment Space", "venue": "TCSVT", "year": 2024, "category_key": "A_gated_attention", "category": "门控跨模态注意力", "module_name": "Uncertainty Distribution Estimation & Bayesian Multimodal Distribution Fusion", "figure_label": "Fig. 2", "images": [{"src": "figures/07_TCSVT2024_TMSON_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://doi.org/10.1109/tcsvt.2024.3376564", "pdf_url": "https://arxiv.org/pdf/2404.08923.pdf", "code_url": null, "summary": "把各模态表征映射为高斯不确定性分布 N(μ_m, σ_m^2)，以闭式贝叶斯逆方差加权融合隐分布并在有序空间施加排序回归约束，同时压制噪声模态并保留类间序关系。"}, {"id": "08", "short_name": "MEA", "title": "Asynchronous Multimodal Video Sequence Fusion via Learning Modality-Exclusive and -Agnostic Representations", "venue": "TCSVT", "year": 2024, "category_key": "A_gated_attention", "category": "门控跨模态注意力", "module_name": "Predictive Self-Attention (PSA) · Weighted Attention Layer (WAL)", "figure_label": "Fig. 1 / Fig. 2", "images": [{"src": "figures/08_TCSVT2024_MEA_Fig1.png", "label": "Fig. 1"}, {"src": "figures/08_TCSVT2024_MEA_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://doi.org/10.1109/TCSVT.2024.3435561", "pdf_url": "https://arxiv.org/pdf/2407.04955v2", "code_url": null, "summary": "图 2a 在各模态自注意力之后用 Softmax 分配模态权重，图 2b 的并行分支通过分层交叉注意力提取共享信息。"}, {"id": "09", "short_name": "GIFNet", "title": "One Model for ALL: Low-Level Task Interaction Is a Key to Task-Agnostic Image Fusion", "venue": "CVPR", "year": 2025, "category_key": "A_gated_attention", "category": "门控跨模态注意力", "module_name": "Cross-Fusion Gating Mechanism (CFGM)", "figure_label": "Fig. 3", "images": [{"src": "figures/09_CVPR2025_GIFNet_Fig3.png", "label": "Fig. 3"}], "paper_url": "https://openaccess.thecvf.com/content/CVPR2025/html/Cheng_One_Model_for_ALL_Low-Level_Task_Interaction_Is_a_Key_CVPR_2025_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Cheng_One_Model_for_ALL_Low-Level_Task_Interaction_Is_a_Key_CVPR_2025_paper.pdf", "code_url": "https://github.com/AWCXV/GIFNet", "summary": "CFGM 在同一交互块中串接自注意力与 λ 加权的跨注意力残差，并以主/辅分支交替冻结控制跨任务信息注入。"}, {"id": "10", "short_name": "MoAI", "title": "MoAI: Mixture of All Intelligence for Large Language and Vision Models", "venue": "ECCV", "year": 2024, "category_key": "B_attention_moe", "category": "注意力与专家路由", "module_name": "MoAI-Mixer", "figure_label": "Fig. 5 / Fig. 6", "images": [{"src": "figures/10_ECCV2024_MoAI_Fig5.png", "label": "Fig. 5"}, {"src": "figures/10_ECCV2024_MoAI_Fig6.png", "label": "Fig. 6"}], "paper_url": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/6579_ECCV_2024_paper.php", "pdf_url": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06579.pdf", "code_url": "https://github.com/ByungKwanLee/MoAI", "summary": "把自注意力与交叉注意力直接做成六个低秩专家，视觉和语言各自的单层门控逐 token 混合专家输出，保留查询残差。"}, {"id": "11", "short_name": "PAMFN", "title": "Multimodal Action Quality Assessment", "venue": "TIP", "year": 2024, "category_key": "B_attention_moe", "category": "注意力与专家路由", "module_name": "Adaptive Fusion Module (AFM) + Cross-Modal Feature Decoder (CMFD)", "figure_label": "Fig. 3 / Fig. 4", "images": [{"src": "figures/11_TIP2024_PAMFN_Fig3.png", "label": "Fig. 3"}, {"src": "figures/11_TIP2024_PAMFN_Fig4.png", "label": "Fig. 4"}], "paper_url": "https://doi.org/10.1109/tip.2024.3362135", "pdf_url": "https://arxiv.org/pdf/2402.09444", "code_url": "https://github.com/qinghuannn/PAMFN", "summary": "将由通用到特异的 K 个注意力 FusionNet 专家与 Gumbel-Softmax PolicyNet 路由掩码 M 直接注入交叉注意力（softmax(QK^T/√d + M)V），把多专家选择与跨模态注意力聚合统一为单步操作。"}, {"id": "12", "short_name": "EMOE", "title": "EMOE: Modality-Specific Enhanced Dynamic Emotion Experts", "venue": "CVPR", "year": 2025, "category_key": "B_attention_moe", "category": "注意力与专家路由", "module_name": "Mixture of Modality Experts (MoME) + Unimodal Distillation", "figure_label": "Fig. 2", "images": [{"src": "figures/12_CVPR2025_EMOE_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://openaccess.thecvf.com/content/CVPR2025/html/Fang_EMOE_Modality-Specific_Enhanced_Dynamic_Emotion_Experts_CVPR_2025_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Fang_EMOE_Modality-Specific_Enhanced_Dynamic_Emotion_Experts_CVPR_2025_paper.pdf", "code_url": "https://github.com/fuyyyyy/EMOE", "summary": "各模态经轻量交互提取表征后由样本级路由器动态加权，训练期叠加路由熵均衡、基于单模态预测能力的权重对齐与单模态蒸馏，系统性抑制强模态挤压导致的专家坍塌。"}, {"id": "13", "short_name": "INSPI", "title": "Incentive Noise and Structural Prior Infusion for Multi-modal Object Re-Identification", "venue": "ECCV", "year": 2026, "category_key": "B_attention_moe", "category": "注意力与专家路由", "module_name": "Semantic Cross-Modal Modulator (SCM) & Context-Aware Sparse Fusion (CASF)", "figure_label": "Fig. 2", "images": [{"src": "figures/13_ECCV2026_INSPI_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://arxiv.org/abs/2609.24539", "pdf_url": "https://arxiv.org/pdf/2609.24539.pdf", "code_url": "https://github.com/zw-absin/INSPI", "summary": "前半段用门控交叉注意力生成仿射调制 (γ,β) 与正向激励高斯扰动实现语义补偿，后半段将上下文投影注入门控控制器驱动轻量 Top-k MoE 稀疏加权残差融合。"}, {"id": "14", "short_name": "Routing-VLPEFT", "title": "Introducing Routing Functions to Vision-Language Parameter-Efficient Fine-Tuning with Low-Rank Bottlenecks", "venue": "ECCV", "year": 2024, "category_key": "B_attention_moe", "category": "注意力与专家路由", "module_name": "Low-Rank Bottleneck Cross-Modal Routing Module", "figure_label": "Fig. 2", "images": [{"src": "figures/14_ECCV2024_RoutingVLPEFT_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/12192_ECCV_2024_paper.php", "pdf_url": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/12192.pdf", "code_url": "https://github.com/tingyu215/Routing_VLPEFT", "summary": "先用共享低秩降维矩阵 W_down 将图文特征压缩到极低维瓶颈 r，再在瓶颈空间执行零新增参数的线性路由交互（逐元素乘或双线性矩阵乘 x_t x_v^T x_v），最后经 W_up 还原，极致压缩可训练参数。"}, {"id": "15", "short_name": "TC-MoA", "title": "Task-Customized Mixture of Adapters for General Image Fusion", "venue": "CVPR", "year": 2024, "category_key": "B_attention_moe", "category": "注意力与专家路由", "module_name": "Task-Customized Mixture of Adapters (TC-MoA)", "figure_label": "Fig. 2", "images": [{"src": "figures/15_CVPR2024_TCMoA_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://openaccess.thecvf.com/content/CVPR2024/html/Zhu_Task-Customized_Mixture_of_Adapters_for_General_Image_Fusion_CVPR_2024_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Zhu_Task-Customized_Mixture_of_Adapters_for_General_Image_Fusion_CVPR_2024_paper.pdf", "code_url": "https://github.com/YangSun22/TC-MoA", "summary": "在冻结编码器 token 流旁路插入轻量共享适配器专家库（4 个瓶颈 Adapter）与带噪声 Top-2 路由门控，并以互信息正则约束专家互补性，输出缩放-偏置提示完成动态调制融合。"}, {"id": "16", "short_name": "FlexTrack", "title": "What You Have is What You Track: Adaptive and Robust Multimodal Tracking", "venue": "ICCV", "year": 2025, "category_key": "B_attention_moe", "category": "注意力与专家路由", "module_name": "Heterogeneous Mixture-of-Experts Fusion (HMoE-Fuse)", "figure_label": "Fig. 2", "images": [{"src": "figures/16_ICCV2025_FlexTrack_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://openaccess.thecvf.com/content/ICCV2025/html/Tan_What_You_Have_is_What_You_Track_Adaptive_and_Robust_ICCV_2025_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Tan_What_You_Have_is_What_You_Track_Adaptive_and_Robust_ICCV_2025_paper.pdf", "code_url": "https://github.com/supertyd/FlexTrack", "summary": "HMoE-Fuse 将整段输入路由到不同隐藏宽度的 Top-k 线性专家，再以线性注意力交互融合 token，并用专家平衡损失约束路由。"}, {"id": "17", "short_name": "ManagerTower", "title": "Manager: Aggregating Insights From Unimodal Experts in Two-Tower VLMs and MLLMs", "venue": "TCSVT", "year": 2025, "category_key": "C_multi_source_fusion", "category": "多源特征聚合", "module_name": "Adaptive Aggregation Unimodal Manager (AAUM)", "figure_label": "Fig. 3 / Fig. 5", "images": [{"src": "figures/17_TCSVT2025_ManagerTower_Fig3.png", "label": "Fig. 3"}, {"src": "figures/17_TCSVT2025_ManagerTower_Fig5.png", "label": "Fig. 5"}], "paper_url": "https://doi.org/10.1109/TCSVT.2025.3578266", "pdf_url": "https://arxiv.org/pdf/2506.11515", "code_url": "https://github.com/LooperXX/ManagerTower", "summary": "在跨模态层前插入超轻量 Manager（AAUM），用双模态交叉注意力 CA(C^V, C^T) 经单个线性层 W_M∈R^{D×N} 加高斯探索噪声与可学习温度 Softmax 动态加权聚合 N 个冻结单模态专家输出并叠加跨模态残差。"}, {"id": "18", "short_name": "TAB", "title": "TAB: Transformer Attention Bottlenecks enable User Intervention and Debugging in Vision-Language Models", "venue": "ICCV", "year": 2025, "category_key": "C_multi_source_fusion", "category": "多源特征聚合", "module_name": "1-Head Transformer Attention Bottleneck (TAB)", "figure_label": "Fig. 2", "images": [{"src": "figures/18_ICCV2025_TAB_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://openaccess.thecvf.com/content/ICCV2025/html/Rahmanzadehgervi_TAB_Transformer_Attention_Bottlenecks_enable_User_Intervention_and_Debugging_in_ICCV_2025_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Rahmanzadehgervi_TAB_Transformer_Attention_Bottlenecks_enable_User_Intervention_and_Debugging_in_ICCV_2025_paper.pdf", "code_url": null, "summary": "移除残差直连旁路，用单个单头协同注意力瓶颈层将全部视觉 token 的总注意力权和约束在 [0,1] 之间，使注意力本身等价于可解释的模态开关门，在视觉无益时自动衰减为零而不污染融合特征。"}, {"id": "19", "short_name": "PS3", "title": "PS3: A Multimodal Transformer Integrating Pathology Reports with Histology Images and Biological Pathways for Cancer Survival Prediction", "venue": "ICCV", "year": 2025, "category_key": "C_multi_source_fusion", "category": "多源特征聚合", "module_name": "Multimodal Fusion", "figure_label": "Fig. 1", "images": [{"src": "figures/19_ICCV2025_PS3_Fig1.png", "label": "Fig. 1"}], "paper_url": "https://openaccess.thecvf.com/content/ICCV2025/html/Raza_PS3_A_Multimodal_Transformer_Integrating_Pathology_Reports_with_Histology_Images_ICCV_2025_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Raza_PS3_A_Multimodal_Transformer_Integrating_Pathology_Reports_with_Histology_Images_ICCV_2025_paper.pdf", "code_url": "https://github.com/manahilr/PS3", "summary": "图 1d 把三类原型拼入同一注意力矩阵，对角块处理模态内关系，其余块处理模态间关系，再按模态取均值。"}, {"id": "20", "short_name": "MIIB", "title": "Multimodal Information Interactions Bottleneck for Multimodal Self-Supervised Learning", "venue": "TPAMI", "year": 2026, "category_key": "C_multi_source_fusion", "category": "多源特征聚合", "module_name": "Dual-Path Fusion Transformer & Synergy Transformer (MIIB)", "figure_label": "Fig. 2", "images": [{"src": "figures/20_TPAMI2026_MIIB_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://ieeexplore.ieee.org/document/11783174", "pdf_url": "https://arxiv.org/pdf/2611.07718", "code_url": "https://github.com/wanglingzaishi/MIIB", "summary": "基于部分信息分解（PID）构建并行的共享 Fusion Transformer 与 Synergy Transformer 双路径瓶颈，同步提取单模态独有信息、跨模态共享冗余与高阶协同表征，防止融合退化为单一主导模态。"}, {"id": "21", "short_name": "FakeReasoning", "title": "Toward Generalizable Forgery Detection and Reasoning", "venue": "TIP", "year": 2026, "category_key": "C_multi_source_fusion", "category": "多源特征聚合", "module_name": "Dual-Branch Frozen Encoder & Forgery-Aware Feature Fusion (FAFF)", "figure_label": "Fig. 4", "images": [{"src": "figures/21_TIP2026_FakeReasoning_Fig4.png", "label": "Fig. 4"}], "paper_url": "https://doi.org/10.1109/tip.2026.3673967", "pdf_url": "https://arxiv.org/pdf/2503.21210.pdf", "code_url": "https://github.com/PRIS-CV/FakeReasoning", "summary": "针对冻结 CLIP（高层语义）与 DINO（细粒度结构）双视觉编码器的分布失配，经独立适配器对齐后以一组特征作 Query、另一组作 Key/Value 并注入注意力先验偏置 B，用单层轻量跨注意+FFN 统一聚合。"}, {"id": "22", "short_name": "MAPNet", "title": "Multi-Schema Proximity Network for Composed Image Retrieval", "venue": "ICCV", "year": 2025, "category_key": "C_multi_source_fusion", "category": "多源特征聚合", "module_name": "Multi-Schema Interaction (MSI)", "figure_label": "Fig. 2", "images": [{"src": "figures/22_ICCV2025_MAPNet_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://openaccess.thecvf.com/content/ICCV2025/html/Shi_Multi-Schema_Proximity_Network_for_Composed_Image_Retrieval_ICCV_2025_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Shi_Multi-Schema_Proximity_Network_for_Composed_Image_Retrieval_ICCV_2025_paper.pdf", "code_url": null, "summary": "Q-Former 用多个可学习查询聚合图文，训练时用最优传输平衡样本对各查询的分配，减少查询闲置。"}, {"id": "23", "short_name": "METEOR", "title": "METEOR: Multi-Encoder Collaborative Token Pruning for Efficient Vision Language Models", "venue": "ICCV", "year": 2025, "category_key": "C_multi_source_fusion", "category": "多源特征聚合", "module_name": "Multi-Encoder Collaborative Token Fusion & Redundancy Pruning (METEOR)", "figure_label": "Fig. 2", "images": [{"src": "figures/23_ICCV2025_METEOR_Fig2.png", "label": "Fig. 2"}], "paper_url": "https://openaccess.thecvf.com/content/ICCV2025/html/Liu_METEOR_Multi-Encoder_Collaborative_Token_Pruning_for_Efficient_Vision_Language_Models_ICCV_2025_paper.html", "pdf_url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Liu_METEOR_Multi-Encoder_Collaborative_Token_Pruning_for_Efficient_Vision_Language_Models_ICCV_2025_paper.pdf", "code_url": "https://github.com/YuchenLiu98/METEOR", "summary": "面向多路异构冻结视觉编码器，先独立投影到共享语义空间，再显式度量跨编码器特征重叠冗余进行协同裁剪，最后按跨模态 Top-k 显著注意力头聚合关键 token。"}, {"id": "24", "short_name": "CA2M", "title": "Self-Paced Multi-Grained Cross-Modal Interaction Modeling for Referring Expression Comprehension", "venue": "TIP", "year": 2024, "category_key": "C_multi_source_fusion", "category": "多源特征聚合", "module_name": "Multi-grained Cross-modal Attention with CA2M", "figure_label": "Fig. 3 / Fig. 4", "images": [{"src": "figures/24_TIP2024_CA2M_Fig3.png", "label": "Fig. 3"}, {"src": "figures/24_TIP2024_CA2M_Fig4.png", "label": "Fig. 4"}], "paper_url": "https://doi.org/10.1109/TIP.2023.3334099", "pdf_url": "https://arxiv.org/pdf/2204.09957v3", "code_url": null, "summary": "先按多粒度来源分组进行双向交替交叉注意力，再合并各组进行跨模态聚合，以 [CLS] 得到统一表示。"}]</script>
+<script>
+const PAPERS = JSON.parse(document.getElementById('papers-data').textContent);
+const VENUE_ORDER = ['CVPR', 'ICCV', 'ECCV', 'TPAMI', 'TIP', 'TCSVT'];
+const YEAR_ORDER = [2026, 2025, 2024];
+const CAT_ORDER = [
+  ['A_gated_attention', '门控跨模态注意力'],
+  ['B_attention_moe', '注意力与专家路由'],
+  ['C_multi_source_fusion', '多源特征聚合']
+];
+const STORAGE_KEY = 'arch_gallery_saved_ids_v1';
+
+const state = {
+  q: '',
+  cat: 'all',
+  venue: 'all',
+  year: 'all',
+  codeOnly: false,
+  onlySaved: false,
+  sort: 'default',
+  view: 'grid',
+  saved: new Set()
+};
+
+let flatImages = [];
+let currentImgIdx = 0;
+
+function loadInitialState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    raw.forEach(id => state.saved.add(id));
+  } catch (e) {}
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('q')) state.q = params.get('q');
+  if (params.get('cat')) state.cat = params.get('cat');
+  if (params.get('venue')) state.venue = params.get('venue');
+  if (params.get('year')) state.year = params.get('year');
+  if (params.get('code') === '1') state.codeOnly = true;
+  if (params.get('sort')) state.sort = params.get('sort');
+  if (params.get('view') === 'list') state.view = 'list';
+  if (params.get('saved')) {
+    params.get('saved').split(',').filter(Boolean).forEach(id => state.saved.add(id));
+    if (params.get('onlySaved') === '1') state.onlySaved = true;
+  }
+}
+
+function persistSaved() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.saved]));
+  } catch (e) {}
+  document.getElementById('savedCount').textContent = state.saved.size;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+function highlight(text, tokens) {
+  let out = escapeHtml(text);
+  if (!tokens.length) return out;
+  tokens.forEach(tk => {
+    const esc = tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp('(' + esc + ')', 'gi'), '<mark>$1</mark>');
+  });
+  return out;
+}
+
+function buildFacetButtons() {
+  const catWrap = document.getElementById('catFilters');
+  const catBtnAll = makeFacetBtn('全部', 'all', 'cat');
+  catWrap.appendChild(catBtnAll);
+  CAT_ORDER.forEach(([k, label]) => {
+    const cnt = PAPERS.filter(p => p.category_key === k).length;
+    catWrap.appendChild(makeFacetBtn(`${label} (${cnt})`, k, 'cat'));
+  });
+
+  const venueWrap = document.getElementById('venueFilters');
+  venueWrap.appendChild(makeFacetBtn('全部', 'all', 'venue'));
+  VENUE_ORDER.forEach(v => {
+    const cnt = PAPERS.filter(p => p.venue === v).length;
+    venueWrap.appendChild(makeFacetBtn(`${v} (${cnt})`, v, 'venue'));
+  });
+
+  const yearWrap = document.getElementById('yearFilters');
+  yearWrap.appendChild(makeFacetBtn('全部', 'all', 'year'));
+  YEAR_ORDER.forEach(y => {
+    const cnt = PAPERS.filter(p => p.year === y).length;
+    yearWrap.appendChild(makeFacetBtn(`${y} (${cnt})`, String(y), 'year'));
+  });
+}
+
+function makeFacetBtn(text, value, kind) {
+  const b = document.createElement('button');
+  b.className = 'btn btn-sm';
+  b.textContent = text;
+  b.dataset.kind = kind;
+  b.dataset.val = value;
+  b.addEventListener('click', () => {
+    state[kind] = value;
+    syncControlsUI();
+    render();
+  });
+  return b;
+}
+
+function syncControlsUI() {
+  const inp = document.getElementById('searchInput');
+  if (inp.value !== state.q) inp.value = state.q;
+  document.getElementById('clearQ').classList.toggle('show', state.q.length > 0);
+  document.getElementById('sortSelect').value = state.sort;
+  document.getElementById('codeOnly').checked = state.codeOnly;
+  document.getElementById('viewGrid').classList.toggle('active', state.view === 'grid');
+  document.getElementById('viewList').classList.toggle('active', state.view === 'list');
+  document.getElementById('onlySavedBtn').classList.toggle('active', state.onlySaved);
+  document.getElementById('savedCount').textContent = state.saved.size;
+
+  document.querySelectorAll('.facets button[data-kind]').forEach(b => {
+    b.classList.toggle('active', state[b.dataset.kind] === b.dataset.val);
+  });
+}
+
+function getFilteredPapers() {
+  const tokens = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let list = PAPERS.filter(p => {
+    if (state.cat !== 'all' && p.category_key !== state.cat) return false;
+    if (state.venue !== 'all' && p.venue !== state.venue) return false;
+    if (state.year !== 'all' && String(p.year) !== state.year) return false;
+    if (state.codeOnly && !p.code_url) return false;
+    if (state.onlySaved && !state.saved.has(p.id)) return false;
+    if (tokens.length) {
+      const hay = [
+        p.id, p.short_name, p.title, p.venue, String(p.year),
+        p.category, p.module_name, p.figure_label, p.summary
+      ].join(' ').toLowerCase();
+      if (!tokens.every(t => hay.includes(t))) return false;
+    }
+    return true;
+  });
+
+  if (state.sort === 'year_desc') {
+    list = [...list].sort((a, b) => b.year - a.year || a.id.localeCompare(b.id));
+  } else if (state.sort === 'year_asc') {
+    list = [...list].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id));
+  } else if (state.sort === 'venue') {
+    list = [...list].sort((a, b) =>
+      VENUE_ORDER.indexOf(a.venue) - VENUE_ORDER.indexOf(b.venue) || b.year - a.year || a.id.localeCompare(b.id)
+    );
+  }
+  return { list, tokens };
+}
+
+function render() {
+  const { list, tokens } = getFilteredPapers();
+  const container = document.getElementById('results');
+  container.className = state.view === 'grid' ? 'results-grid' : 'results-list';
+
+  flatImages = [];
+  let figTotal = 0;
+
+  if (!list.length) {
+    container.innerHTML = '<div class="empty">当前检索与筛选条件下无匹配文献，请调整关键词或点击“重置筛选”。</div>';
+    document.getElementById('resultInfo').textContent = `共显示 0 / ${PAPERS.length} 篇（0 张结构图）`;
+    return;
+  }
+
+  const htmlParts = list.map(p => {
+    const isSaved = state.saved.has(p.id);
+    const codeTag = p.code_url ? '<span class="tag tag-code">开源代码</span>' : '';
+    const codeLink = p.code_url ? ` / <a href="${escapeHtml(p.code_url)}" target="_blank" rel="noopener">Code</a>` : '';
+    const imgsHtml = p.images.map(im => {
+      const gIdx = flatImages.length;
+      flatImages.push({ paper: p, src: im.src, label: im.label });
+      figTotal++;
+      return `
+        <div class="fig-item">
+          <img src="${escapeHtml(im.src)}" alt="${escapeHtml(p.short_name)}" loading="lazy" onclick="openLightbox(${gIdx})">
+          <div class="fig-cap">${escapeHtml(im.label)}（点击放大）</div>
+        </div>`;
+    }).join('');
+
+    return `
+      <article class="card ${isSaved ? 'saved' : ''}">
+        <div class="card-top">
+          <div class="tag-row">
+            <span class="tag tag-venue">${escapeHtml(p.venue)} ${p.year}</span>
+            <span class="tag tag-cat">${escapeHtml(p.category)}</span>
+            ${codeTag}
+          </div>
+          <button class="save-btn ${isSaved ? 'active' : ''}" onclick="toggleSave('${p.id}')">
+            ${isSaved ? '已收藏' : '+ 收藏'}
+          </button>
+        </div>
+        <h2>${p.id}. ${highlight(p.short_name, tokens)} — ${highlight(p.module_name, tokens)}</h2>
+        <div class="citation">
+          ${highlight(p.title, tokens)} · <strong>${escapeHtml(p.figure_label)}</strong> ·
+          <a href="${escapeHtml(p.paper_url)}" target="_blank" rel="noopener">Paper</a> /
+          <a href="${escapeHtml(p.pdf_url)}" target="_blank" rel="noopener">PDF</a>${codeLink}
+        </div>
+        <div class="fig-area">${imgsHtml}</div>
+        <p class="summary"><strong>结构说明：</strong>${highlight(p.summary, tokens)}</p>
+      </article>`;
+  });
+
+  container.innerHTML = htmlParts.join('');
+  document.getElementById('resultInfo').textContent = `共显示 ${list.length} / ${PAPERS.length} 篇（${figTotal} 张结构图）`;
+}
+
+function toggleSave(id) {
+  if (state.saved.has(id)) state.saved.delete(id);
+  else state.saved.add(id);
+  persistSaved();
+  render();
+}
+
+function openLightbox(idx) {
+  currentImgIdx = idx;
+  updateLightbox();
+  document.getElementById('modal').classList.add('open');
+}
+
+function updateLightbox() {
+  const item = flatImages[currentImgIdx];
+  if (!item) return;
+  const p = item.paper;
+  const img = document.getElementById('modalImg');
+  img.src = item.src;
+  img.classList.remove('zoomed');
+  const codeLink = p.code_url ? ` / <a href="${escapeHtml(p.code_url)}" target="_blank" rel="noopener">Code</a>` : '';
+  document.getElementById('modalTitle').innerHTML =
+    `<strong>${p.id}. ${escapeHtml(p.short_name)}</strong>（${escapeHtml(p.venue)} ${p.year} · ${escapeHtml(item.label)}）— ${escapeHtml(p.module_name)} ｜ ` +
+    `<a href="${escapeHtml(p.paper_url)}" target="_blank" rel="noopener">Paper</a> / ` +
+    `<a href="${escapeHtml(p.pdf_url)}" target="_blank" rel="noopener">PDF</a>${codeLink}`;
+  document.getElementById('modalIdx').textContent = `${currentImgIdx + 1} / ${flatImages.length}`;
+}
+
+function closeLightbox() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function copyText(text, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+  } else {
+    fallbackCopy(text, okMsg);
+  }
+}
+
+function fallbackCopy(text, okMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast(okMsg);
+}
+
+// Event bindings
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.q = e.target.value;
+  document.getElementById('clearQ').classList.toggle('show', state.q.length > 0);
+  render();
+});
+document.getElementById('clearQ').addEventListener('click', () => {
+  state.q = '';
+  syncControlsUI();
+  render();
+});
+document.querySelectorAll('.chip').forEach(ch => {
+  ch.addEventListener('click', () => {
+    state.q = ch.dataset.kw;
+    syncControlsUI();
+    render();
+  });
+});
+document.getElementById('sortSelect').addEventListener('change', e => {
+  state.sort = e.target.value;
+  render();
+});
+document.getElementById('codeOnly').addEventListener('change', e => {
+  state.codeOnly = e.target.checked;
+  render();
+});
+document.getElementById('viewGrid').addEventListener('click', () => {
+  state.view = 'grid';
+  syncControlsUI();
+  render();
+});
+document.getElementById('viewList').addEventListener('click', () => {
+  state.view = 'list';
+  syncControlsUI();
+  render();
+});
+document.getElementById('onlySavedBtn').addEventListener('click', () => {
+  state.onlySaved = !state.onlySaved;
+  syncControlsUI();
+  render();
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  state.q = '';
+  state.cat = 'all';
+  state.venue = 'all';
+  state.year = 'all';
+  state.codeOnly = false;
+  state.onlySaved = false;
+  state.sort = 'default';
+  syncControlsUI();
+  render();
+});
+document.getElementById('exportSavedBtn').addEventListener('click', () => {
+  const chosen = PAPERS.filter(p => state.saved.has(p.id));
+  if (!chosen.length) {
+    showToast('当前尚未收藏任何文献，请先点击卡片右上角“+ 收藏”');
+    return;
+  }
+  const lines = chosen.map(p =>
+    `- [${p.id}] ${p.short_name} (${p.venue} ${p.year}) — ${p.module_name} | ${p.figure_label} | ${p.paper_url}`
+  );
+  copyText(lines.join('\n'), `已复制 ${chosen.length} 篇收藏文献清单到剪贴板`);
+});
+document.getElementById('shareUrlBtn').addEventListener('click', () => {
+  const url = new URL(window.location.href);
+  url.search = '';
+  if (state.q.trim()) url.searchParams.set('q', state.q.trim());
+  if (state.cat !== 'all') url.searchParams.set('cat', state.cat);
+  if (state.venue !== 'all') url.searchParams.set('venue', state.venue);
+  if (state.year !== 'all') url.searchParams.set('year', state.year);
+  if (state.codeOnly) url.searchParams.set('code', '1');
+  if (state.sort !== 'default') url.searchParams.set('sort', state.sort);
+  if (state.view === 'list') url.searchParams.set('view', 'list');
+  if (state.saved.size) {
+    url.searchParams.set('saved', [...state.saved].sort().join(','));
+    if (state.onlySaved) url.searchParams.set('onlySaved', '1');
+  }
+  copyText(url.toString(), '已复制当前检索/收藏状态链接');
+});
+
+// Lightbox controls
+document.getElementById('closeModalBtn').addEventListener('click', closeLightbox);
+document.getElementById('modalStage').addEventListener('click', e => {
+  if (e.target.id === 'modalStage') closeLightbox();
+});
+document.getElementById('modalImg').addEventListener('click', e => {
+  e.target.classList.toggle('zoomed');
+});
+document.getElementById('zoomBtn').addEventListener('click', () => {
+  document.getElementById('modalImg').classList.toggle('zoomed');
+});
+document.getElementById('prevImgBtn').addEventListener('click', () => {
+  if (!flatImages.length) return;
+  currentImgIdx = (currentImgIdx - 1 + flatImages.length) % flatImages.length;
+  updateLightbox();
+});
+document.getElementById('nextImgBtn').addEventListener('click', () => {
+  if (!flatImages.length) return;
+  currentImgIdx = (currentImgIdx + 1) % flatImages.length;
+  updateLightbox();
+});
+document.addEventListener('keydown', e => {
+  const open = document.getElementById('modal').classList.contains('open');
+  if (!open) return;
+  if (e.key === 'Escape') closeLightbox();
+  else if (e.key === 'ArrowLeft') {
+    currentImgIdx = (currentImgIdx - 1 + flatImages.length) % flatImages.length;
+    updateLightbox();
+  } else if (e.key === 'ArrowRight') {
+    currentImgIdx = (currentImgIdx + 1) % flatImages.length;
+    updateLightbox();
+  }
+});
+
+loadInitialState();
+buildFacetButtons();
+syncControlsUI();
+render();
+</script>
+</body>
+</html>
